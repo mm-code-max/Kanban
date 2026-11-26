@@ -8,15 +8,25 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  // iPhone・iPad のホーム画面から開いたときだけ true になる
+  if (navigator.standalone === true) document.documentElement.classList.add('ios-app');
+</script>
 <style>
   html, body { margin: 0; height: 100%; background: #f1f1f1; overflow: hidden;
                font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Arial, sans-serif; }
   /* ノッチやホームバーの幅だけ余白を取る（iframe の中には幅が伝わらないので外枠で取る）。
      上の余白はヘッダーと同じ白、下と左右はボードと同じ灰色で塗る */
+  :root { --top: env(safe-area-inset-top, 0px); }
+  /* iPhone のホーム画面アプリでは、iOS 26 から画面の上端にぼかしの帯が重なる（CSS では消せない）。
+     縦向きのときは、ヘッダーがその帯より下に来るように上を空ける */
+  @media (orientation: portrait) {
+    html.ios-app { --top: calc(env(safe-area-inset-top, 0px) + 48px); }
+  }
   body { box-sizing: border-box;
-         padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+         padding: var(--top) env(safe-area-inset-right, 0px)
                   env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-         background: linear-gradient(#ffffff, #ffffff) top / 100% env(safe-area-inset-top, 0px) no-repeat, #f1f1f1; }
+         background: linear-gradient(#ffffff, #ffffff) top / 100% var(--top) no-repeat, #f1f1f1; }
   iframe { border: 0; width: 100%; height: 100%; display: block; }
   #help { position: fixed; right: calc(12px + env(safe-area-inset-right, 0px));
           bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: #6b778c;
